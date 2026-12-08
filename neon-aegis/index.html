@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>NEON AEGIS｜霓虹防衛線</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23070913'/%3E%3Cpolygon points='16,4 27,26 16,21 5,26' fill='none' stroke='%2300f0ff' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./game.js" defer></script>
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <main class="game-shell">
+    <header class="hud" aria-label="遊戲狀態列">
+      <div class="hud-group hud-stats">
+        <div class="hud-card">
+          <span class="hud-label">SCORE</span>
+          <strong id="hud-score" class="hud-value neon-cyan">0</strong>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">WAVE / TIME</span>
+          <strong class="hud-value">
+            <span id="hud-level" class="neon-amber">W1</span>
+            <span class="hud-sep">·</span>
+            <span id="hud-timer">01:30</span>
+          </strong>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">SHIELD</span>
+          <div id="hud-hp" class="hp-bar" aria-label="剩餘生命值 3"></div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-actions">
+        <button id="btn-laser" class="icon-btn laser-btn" type="button" title="超能穿透雷射 (E / Shift / 右鍵)" aria-label="發射超能穿透雷射" disabled>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="2" x2="12" y2="18"></line>
+            <polygon points="8 22 12 16 16 22 8 22"></polygon>
+            <line x1="6" y1="7" x2="8" y2="7"></line>
+            <line x1="16" y1="7" x2="18" y2="7"></line>
+          </svg>
+          <span id="laser-label" class="btn-text">100%</span>
+        </button>
+        <button id="btn-autofire" class="icon-btn" type="button" title="切換自動射擊 (F)" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          <span class="btn-text">AUTO</span>
+        </button>
+        <button id="btn-pause" class="icon-btn" type="button" title="暫停 / 繼續 (P 或 Esc)" aria-label="暫停遊戲" disabled>
+          <svg id="icon-pause" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="8" y1="5" x2="8" y2="19"></line>
+            <line x1="16" y1="5" x2="16" y2="19"></line>
+          </svg>
+          <svg id="icon-play" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="7 5 19 12 7 19 7 5"></polygon>
+          </svg>
+        </button>
+        <button id="btn-mute" class="icon-btn" type="button" title="靜音開關 (M)" aria-label="切換音效靜音" aria-pressed="false">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="weapon-bar" aria-label="主武器切換">
+      <button class="weapon-pill is-active" type="button" data-weapon="pulse" title="脈衝雷射 (1)">
+        <span class="w-key">1</span><span>脈衝</span>
+      </button>
+      <button class="weapon-pill" type="button" data-weapon="spread" title="散射電漿 (2)">
+        <span class="w-key">2</span><span>散射</span>
+      </button>
+      <button class="weapon-pill" type="button" data-weapon="rail" title="磁軌貫穿砲 (3)">
+        <span class="w-key">3</span><span>磁軌</span>
+      </button>
+      <button class="weapon-pill" type="button" data-weapon="homing" title="追蹤微導彈 (4)">
+        <span class="w-key">4</span><span>追蹤</span>
+      </button>
+    </nav>
+
+    <section class="canvas-stage" aria-label="遊戲主畫面">
+      <canvas id="game-canvas" width="480" height="720"></canvas>
+
+      <!-- 開始畫面 -->
+      <div id="screen-start" class="overlay active" role="dialog" aria-labelledby="title-start">
+        <div class="overlay-card">
+          <p class="eyebrow">SECTOR 09 // ARCADE DEFENSE</p>
+          <h1 id="title-start" class="game-title">NEON AEGIS</h1>
+          <p class="game-subtitle">霓虹防衛線</p>
+
+          <ul class="rules-list">
+            <li>按 <code>1-4</code> 或 <code>Q</code> 切換 <strong>4 種主武器</strong>（脈衝／散射／磁軌貫穿／追蹤導彈）。</li>
+            <li>戰場會隨機觸發 <strong>9 種突發事件</strong>；每波末尾將迎戰強化版 <strong>關卡 Boss</strong>！</li>
+            <li>能量滿 100% 可按 <code>E</code> / <code>Shift</code> / <code>LASER</code> 釋放 <strong>超能穿透雷射</strong>。</li>
+          </ul>
+
+          <div class="record-pill">
+            <span>歷史最高分</span>
+            <strong id="start-highscore" class="neon-amber">0</strong>
+          </div>
+
+          <button id="btn-start" class="primary-btn" type="button">開始防衛任務</button>
+
+          <p class="controls-mini">
+            鍵盤 <code>WASD</code> / <code>方向鍵</code> 移動 · <code>Space</code> 射擊 · 手機可觸控拖曳
+          </p>
+        </div>
+      </div>
+
+      <!-- 暫停畫面 -->
+      <div id="screen-pause" class="overlay" role="dialog" aria-labelledby="title-pause" aria-hidden="true">
+        <div class="overlay-card compact">
+          <p class="eyebrow">SYSTEM STANDBY</p>
+          <h2 id="title-pause" class="overlay-title">遊戲暫停</h2>
+          <div class="btn-stack">
+            <button id="btn-resume" class="primary-btn" type="button">繼續遊戲</button>
+            <button id="btn-pause-restart" class="secondary-btn" type="button">重新開始</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 結束畫面 -->
+      <div id="screen-gameover" class="overlay" role="dialog" aria-labelledby="end-title" aria-hidden="true">
+        <div class="overlay-card">
+          <p id="end-eyebrow" class="eyebrow">CONNECTION LOST</p>
+          <h2 id="end-title" class="overlay-title">防衛失敗</h2>
+          <p id="end-subtitle" class="end-subtitle">護盾已歸零，系統離線。</p>
+
+          <div id="new-record-badge" class="new-record hidden">NEW HIGH SCORE!</div>
+
+          <div class="score-grid">
+            <div class="score-box">
+              <span>本次分數</span>
+              <strong id="end-score" class="neon-cyan">0</strong>
+            </div>
+            <div class="score-box">
+              <span>歷史最高分</span>
+              <strong id="end-highscore" class="neon-amber">0</strong>
+            </div>
+          </div>
+
+          <p id="end-stats" class="end-stats">擊毀敵機 0 架 · 最高連擊 ×1</p>
+
+          <button id="btn-restart" class="primary-btn" type="button">一鍵重新開始</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="controls-hint">
+      <span>移動：<code>WASD</code> / <code>↑↓←→</code> / 拖曳</span>
+      <span>武器：<code>1-4</code> / <code>Q</code> 切換 · <code>Space</code> 射擊 · <code>E</code> 雷射</span>
+      <span>控制：<code>P</code> / <code>Esc</code> 暫停 · <code>M</code> 靜音</span>
+    </footer>
+  </main>
+</body>
+</html>
